@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURN — Персональная программа</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #141414;
+    --accent: #ff3c00;
+    --accent2: #ff8a00;
+    --text: #f0ede8;
+    --muted: #555;
+    --green: #00e676;
+    --blue: #00b4ff;
+    --done: #1a2a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== ONBOARDING ===== */
+  #onboarding {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px 60px;
+  }
+
+  .ob-logo {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(60px, 16vw, 110px);
+    letter-spacing: -4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 0.9;
+    padding-top: 44px;
+    animation: flicker 4s infinite;
+  }
+
+  @keyframes flicker {
+    0%,95%,100%{opacity:1}96%{opacity:.85}97%{opacity:1}98%{opacity:.7}
+  }
+
+  .ob-tagline {
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+    margin-bottom: 36px;
+    text-align: center;
+  }
+
+  .ob-form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+
+  .ob-section-title {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-top: 6px; margin-bottom: -2px;
+  }
+
+  .ob-label { font-size: 12px; color: #777; letter-spacing: .5px; margin-bottom: 6px; display: block; }
+
+  .ob-input {
+    background: var(--card); border: 1.5px solid #222; border-radius: 14px;
+    padding: 15px 18px; color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 17px; width: 100%; outline: none; transition: border-color .2s;
+    -webkit-appearance: none; appearance: none;
+  }
+
+  .ob-input:focus { border-color: var(--accent); }
+  .ob-input::placeholder { color: var(--muted); font-size: 14px; }
+
+  .ob-input-row { display: flex; gap: 12px; }
+  .ob-input-row .ob-field { flex: 1; }
+  .ob-field { display: flex; flex-direction: column; }
+
+  .gender-toggle { display: flex; gap: 10px; }
+  .gender-btn {
+    flex: 1; padding: 14px; background: var(--card); border: 1.5px solid #222;
+    border-radius: 14px; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .gender-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(255,60,0,.08); }
+
+  .activity-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .act-opt {
+    background: var(--card); border: 1.5px solid #222; border-radius: 14px;
+    padding: 14px; cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .act-opt.active { border-color: var(--accent); background: rgba(255,60,0,.06); }
+  .act-icon { font-size: 20px; margin-bottom: 4px; }
+  .act-name { font-size: 12px; font-weight: 600; color: #aaa; }
+  .act-opt.active .act-name { color: var(--accent2); }
+
+  .goal-options { display: flex; flex-direction: column; gap: 10px; }
+  .goal-opt {
+    display: flex; align-items: center; gap: 14px; background: var(--card);
+    border: 1.5px solid #222; border-radius: 14px; padding: 14px 16px;
+    cursor: pointer; transition: all .2s;
+  }
+  .goal-opt.active { border-color: var(--accent); background: rgba(255,60,0,.06); }
+  .goal-icon { font-size: 22px; }
+  .goal-info { flex: 1; }
+  .goal-name { font-weight: 600; font-size: 14px; }
+  .goal-opt.active .goal-name { color: var(--accent2); }
+  .goal-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .ob-error { color: var(--accent); font-size: 13px; text-align: center; min-height: 18px; }
+
+  .ob-submit {
+    width: 100%; padding: 20px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px; letter-spacing: 2px; cursor: pointer; transition: all .3s;
+    box-shadow: 0 6px 28px rgba(255,60,0,.3); margin-top: 8px;
+  }
+  .ob-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(255,60,0,.5); }
+
+  /* ===== MAIN APP ===== */
+  #mainApp { display: none; }
+
+  header { padding: 28px 24px 0; text-align: center; }
+  .logo {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(54px, 14vw, 96px); letter-spacing: -4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: .9; animation: flicker 4s infinite;
+  }
+  .tagline { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+  /* Profile banner */
+  .profile-banner {
+    background: linear-gradient(135deg, rgba(255,60,0,.1), rgba(255,138,0,.05));
+    border-bottom: 1px solid rgba(255,60,0,.12);
+    padding: 18px 24px; max-width: 480px; margin: 0 auto;
+    cursor: pointer; transition: background .2s;
+  }
+  .profile-banner:hover { background: linear-gradient(135deg, rgba(255,60,0,.15), rgba(255,138,0,.08)); }
+
+  .profile-top { display: flex; align-items: center; gap: 14px; }
+  .profile-avatar {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .profile-name { font-family: 'Black Han Sans', sans-serif; font-size: 17px; line-height: 1.1; }
+  .profile-sub { font-size: 11px; color: var(--muted); letter-spacing: .5px; margin-top: 2px; }
+  .profile-edit {
+    margin-left: auto; font-size: 10px; color: var(--muted); letter-spacing: 1px;
+    text-transform: uppercase; border: 1px solid #333; padding: 5px 11px; border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .metrics-row { display: flex; gap: 10px; margin-top: 12px; }
+  .metric-chip {
+    flex: 1; background: rgba(0,0,0,.3); border-radius: 10px; padding: 9px 6px;
+    text-align: center; border: 1px solid #1a1a1a;
+  }
+  .metric-val { font-family: 'Black Han Sans', sans-serif; font-size: 15px; color: var(--accent2); }
+  .metric-lbl { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+  /* Progress */
+  .progress-section { padding: 22px 24px 12px; max-width: 480px; margin: 0 auto; }
+  .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .progress-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+  .progress-days { font-family: 'Black Han Sans', sans-serif; font-size: 24px; color: var(--accent); }
+  .bar-track { height: 5px; background: #1e1e1e; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width .6s cubic-bezier(.65,0,.35,1); }
+
+  /* Days nav */
+  .days-nav { display: flex; gap: 7px; padding: 0 24px 18px; max-width: 480px; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+  .days-nav::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex: 0 0 42px; height: 42px; border-radius: 11px; background: var(--card);
+    border: 1.5px solid #1e1e1e; color: var(--muted); font-family: 'Black Han Sans', sans-serif;
+    font-size: 14px; cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 16px rgba(255,60,0,.4); }
+  .day-btn.completed { background: var(--done); border-color: var(--green); color: var(--green); }
+  .day-btn.completed::after {
+    content: '✓'; position: absolute; top: -5px; right: -4px;
+    font-size: 9px; background: var(--green); color: #000;
+    border-radius: 50%; width: 13px; height: 13px;
+    display: flex; align-items: center; justify-content: center; font-family: sans-serif;
+  }
+
+  /* Workout */
+  .workout-section { padding: 0 24px 40px; max-width: 480px; margin: 0 auto; }
+  .day-title { font-family: 'Black Han Sans', sans-serif; font-size: 34px; line-height: 1; margin-bottom: 4px; }
+  .day-subtitle { font-size: 12px; color: var(--accent2); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; }
+
+  .intensity-badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 20px; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    margin-left: 8px; vertical-align: middle; font-family: 'DM Sans', sans-serif; font-weight: 600;
+  }
+  .badge-easy { background: rgba(0,230,118,.12); color: var(--green); border: 1px solid rgba(0,230,118,.25); }
+  .badge-medium { background: rgba(255,138,0,.12); color: var(--accent2); border: 1px solid rgba(255,138,0,.25); }
+  .badge-hard { background: rgba(255,60,0,.12); color: var(--accent); border: 1px solid rgba(255,60,0,.25); }
+  .badge-rest { background: rgba(0,180,255,.12); color: var(--blue); border: 1px solid rgba(0,180,255,.25); }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat-chip { flex: 1; background: var(--card); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #1e1e1e; }
+  .stat-val { font-family: 'Black Han Sans', sans-serif; font-size: 19px; color: var(--accent); }
+  .stat-lbl { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+  .nutrition-card {
+    background: linear-gradient(135deg, rgba(0,180,255,.08), rgba(0,230,118,.04));
+    border: 1px solid rgba(0,180,255,.15); border-radius: 14px;
+    padding: 14px; margin-bottom: 18px;
+  }
+  .nutrition-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+  .nutrition-row { display: flex; gap: 8px; }
+  .n-chip { flex: 1; text-align: center; background: rgba(0,0,0,.3); border-radius: 9px; padding: 9px 4px; }
+  .n-val { font-family: 'Black Han Sans', sans-serif; font-size: 15px; color: var(--text); }
+  .n-lbl { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+  .tip-card {
+    background: linear-gradient(135deg, rgba(255,60,0,.07), rgba(255,138,0,.04));
+    border: 1px solid rgba(255,60,0,.16); border-radius: 13px;
+    padding: 13px 15px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; color: #aaa;
+  }
+  .tip-card strong { color: var(--accent2); }
+
+  /* BMI mini card */
+  .bmi-mini {
+    background: var(--card); border: 1px solid #1e1e1e; border-radius: 13px;
+    padding: 14px; margin-bottom: 18px;
+  }
+  .bmi-mini-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .bmi-track {
+    height: 7px; border-radius: 4px; position: relative;
+    background: linear-gradient(90deg, #00b4ff 0%, #00e676 35%, #ff8a00 60%, #ff3c00 100%);
+    margin-bottom: 4px;
+  }
+  .bmi-marker {
+    position: absolute; top: -4px; width: 15px; height: 15px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent); transform: translateX(-50%);
+    box-shadow: 0 0 6px rgba(255,60,0,.5);
+  }
+  .bmi-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); }
+  .bmi-value-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .bmi-num { font-family: 'Black Han Sans', sans-serif; font-size: 24px; }
+  .bmi-cat { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  /* Exercise list */
+  .ex-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; }
+  .ex-item {
+    display: flex; align-items: center; gap: 14px; background: var(--card);
+    border: 1.5px solid #1e1e1e; border-radius: 15px; padding: 13px 15px;
+    cursor: pointer; transition: all .25s; position: relative; overflow: hidden;
+  }
+  .ex-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--accent); border-radius: 4px 0 0 4px; opacity: 0; transition: opacity .2s;
+  }
+  .ex-item.done { background: var(--done); border-color: #1d3a1d; opacity: .7; }
+  .ex-item.done::before { background: var(--green); opacity: 1; }
+  .ex-item:hover:not(.done) { border-color: var(--accent); transform: translateX(4px); }
+  .ex-item:hover:not(.done)::before { opacity: 1; }
+  .ex-icon { font-size: 24px; flex: 0 0 32px; text-align: center; }
+  .ex-info { flex: 1; }
+  .ex-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .ex-item.done .ex-name { text-decoration: line-through; color: var(--muted); }
+  .ex-meta { font-size: 11px; color: var(--muted); }
+  .ex-check {
+    width: 25px; height: 25px; border: 2px solid var(--muted); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px;
+    transition: all .2s; flex-shrink: 0;
+  }
+  .ex-item.done .ex-check { border-color: var(--green); background: var(--green); color: #000; }
+
+  /* Timer */
+  .timer-wrap { padding: 0 24px; max-width: 480px; margin: 0 auto; }
+  .timer-section {
+    background: var(--card); border: 1.5px solid #1e1e1e;
+    border-radius: 18px; padding: 20px; margin-bottom: 18px;
+    text-align: center; display: none;
+  }
+  .timer-section.visible { display: block; animation: slideUp .3s ease; }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .timer-ex-name { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .timer-display { font-family: 'Black Han Sans', sans-serif; font-size: 64px; line-height: 1; letter-spacing: -2px; color: var(--text); }
+  .timer-type { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+  .timer-controls { display: flex; gap: 10px; margin-top: 14px; justify-content: center; }
+
+  .btn { padding: 11px 22px; border-radius: 50px; border: none; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 4px 16px rgba(255,60,0,.3); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(255,60,0,.45); }
+  .btn-outline { background: transparent; color: var(--text); border: 1.5px solid #333; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .complete-btn {
+    width: 100%; padding: 17px; border-radius: 15px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-family: 'Black Han Sans', sans-serif; font-size: 18px;
+    letter-spacing: 2px; cursor: pointer; transition: all .3s;
+    box-shadow: 0 6px 26px rgba(255,60,0,.3);
+  }
+  .complete-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(255,60,0,.5); }
+  .complete-btn:disabled { background: #1e1e1e; color: var(--muted); box-shadow: none; cursor: default; transform: none; }
+
+  /* Celebration */
+  .celebration {
+    position: fixed; inset: 0; background: rgba(0,0,0,.93);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity .4s; padding: 24px; text-align: center;
+  }
+  .celebration.show { opacity: 1; pointer-events: all; }
+  .celebration-fire { font-size: 68px; animation: pulse .6s infinite alternate; }
+  @keyframes pulse { from{transform:scale(1)} to{transform:scale(1.1) rotate(5deg)} }
+  .celebration-title {
+    font-family: 'Black Han Sans', sans-serif; font-size: clamp(30px, 9vw, 52px);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 12px;
+  }
+  .celebration-msg { color: var(--muted); font-size: 14px; margin-top: 10px; line-height: 1.7; max-width: 340px; }
+  .celebration-close { margin-top: 26px; }
+
+  .particle { position: fixed; pointer-events: none; border-radius: 50%; animation: fall linear forwards; z-index: 99; }
+  @keyframes fall { from{transform:translateY(-10px) rotate(0deg);opacity:1} to{transform:translateY(100vh) rotate(720deg);opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- ========== ONBOARDING ========== -->
+<div id="onboarding">
+  <div class="ob-logo">BURN</div>
+  <div class="ob-tagline">персональная программа снижения веса</div>
+
+  <div class="ob-form">
+
+    <div class="ob-section-title">Пол</div>
+    <div class="gender-toggle">
+      <button class="gender-btn active" id="genderM" onclick="setGender('male')">♂ Мужской</button>
+      <button class="gender-btn" id="genderF" onclick="setGender('female')">♀ Женский</button>
+    </div>
+
+    <div class="ob-input-row">
+      <div class="ob-field">
+        <label class="ob-label">Возраст (лет)</label>
+        <input class="ob-input" type="number" id="ageInput" placeholder="напр. 28" min="14" max="80">
+      </div>
+      <div class="ob-field">
+        <label class="ob-label">Рост (см)</label>
+        <input class="ob-input" type="number" id="heightInput" placeholder="напр. 170" min="140" max="220">
+      </div>
+    </div>
+
+    <div class="ob-field">
+      <label class="ob-label">Текущий вес (кг)</label>
+      <input class="ob-input" type="number" id="weightInput" placeholder="напр. 80" min="40" max="250" step="0.1">
+    </div>
+
+    <div class="ob-field">
+      <label class="ob-label">Целевой вес — сколько хочешь весить? (кг)</label>
+      <input class="ob-input" type="number" id="goalWeightInput" placeholder="напр. 75" min="40" max="250" step="0.1">
+    </div>
+
+    <div class="ob-section-title">Уровень активности сейчас</div>
+    <div class="activity-options">
+      <div class="act-opt active" id="act_sedentary" onclick="setActivity('sedentary')">
+        <div class="act-icon">🛋️</div><div class="act-name">Сидячий</div>
+      </div>
+      <div class="act-opt" id="act_light" onclick="setActivity('light')">
+        <div class="act-icon">🚶</div><div class="act-name">Лёгкий</div>
+      </div>
+      <div class="act-opt" id="act_moderate" onclick="setActivity('moderate')">
+        <div class="act-icon">🏃</div><div class="act-name">Умеренный</div>
+      </div>
+      <div class="act-opt" id="act_active" onclick="setActivity('active')">
+        <div class="act-icon">💪</div><div class="act-name">Активный</div>
+      </div>
+    </div>
+
+    <div class="ob-section-title">Цель программы</div>
+    <div class="goal-options">
+      <div class="goal-opt active" id="goal_lose" onclick="setGoal('lose')">
+        <div class="goal-icon">🔥</div>
+        <div class="goal-info">
+          <div class="goal-name">Максимальное похудение</div>
+          <div class="goal-desc">Кардио + ВИИТ + дефицит 500 ккал/день</div>
+        </div>
+      </div>
+      <div class="goal-opt" id="goal_tone" onclick="setGoal('tone')">
+        <div class="goal-icon">⚡</div>
+        <div class="goal-info">
+          <div class="goal-name">Рельеф и тонус</div>
+          <div class="goal-desc">Силовые + умеренное кардио, дефицит 300 ккал</div>
+        </div>
+      </div>
+      <div class="goal-opt" id="goal_mild" onclick="setGoal('mild')">
+        <div class="goal-icon">🌿</div>
+        <div class="goal-info">
+          <div class="goal-name">Мягкое снижение</div>
+          <div class="goal-desc">Для начинающих, дефицит 200 ккал</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ob-error" id="obError"></div>
+    <button class="ob-submit" onclick="startProgram()">СОЗДАТЬ МОЮ ПРОГРАММУ →</button>
+
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="mainApp">
+
+  <header>
+    <div class="logo">BURN</div>
+    <div class="tagline" id="mainTagline">персональная программа</div>
+  </header>
+
+  <div class="profile-banner" onclick="editProfile()" title="Нажми чтобы изменить профиль">
+    <div class="profile-top">
+      <div class="profile-avatar" id="profileAvatar">🔥</div>
+      <div>
+        <div class="profile-name" id="profileName">–</div>
+        <div class="profile-sub" id="profileSub">–</div>
+      </div>
+      <div class="profile-edit">✎ Изменить</div>
+    </div>
+    <div class="metrics-row" id="metricsRow"></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Прогресс программы</span>
+      <span class="progress-days" id="daysCount">0/10</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="days-nav" id="daysNav"></div>
+
+  <div class="workout-section" id="workoutSection"></div>
+
+  <div class="timer-wrap">
+    <div class="timer-section" id="timerSection">
+      <div class="timer-ex-name" id="timerExName">ТАЙМЕР</div>
+      <div class="timer-display" id="timerDisplay">00:30</div>
+      <div class="timer-type" id="timerType">секунд</div>
+      <div class="timer-controls">
+        <button class="btn btn-outline" onclick="stopTimer()">✕ Стоп</button>
+        <button class="btn btn-primary" onclick="toggleTimer()" id="timerToggleBtn">⏸ Пауза</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-fire">🔥</div>
+  <div class="celebration-title" id="celebTitle">ДЕНЬ ЗАВЕРШЁН!</div>
+  <div class="celebration-msg" id="celebMsg"></div>
+  <button class="btn btn-primary celebration-close" onclick="closeCelebration()">Продолжить →</button>
+</div>
+
+<script>
+// ============================================================
+// PROFILE STATE
+// ============================================================
+let userProfile = null;
+try { userProfile = JSON.parse(localStorage.getItem('burnProfile') || 'null'); } catch(e){}
+
+let selGender = 'male', selActivity = 'sedentary', selGoal = 'lose';
+
+function setGender(g) {
+  selGender = g;
+  document.getElementById('genderM').classList.toggle('active', g==='male');
+  document.getElementById('genderF').classList.toggle('active', g==='female');
+}
+function setActivity(a) {
+  selActivity = a;
+  document.querySelectorAll('.act-opt').forEach(el => el.classList.remove('active'));
+  document.getElementById('act_'+a).classList.add('active');
+}
+function setGoal(g) {
+  selGoal = g;
+  document.querySelectorAll('.goal-opt').forEach(el => el.classList.remove('active'));
+  document.getElementById('goal_'+g).classList.add('active');
+}
+
+// ============================================================
+// CALCULATIONS
+// ============================================================
+const ACT_FACTORS = { sedentary:1.2, light:1.375, moderate:1.55, active:1.725 };
+
+function calcBMR(g, w, h, a) {
+  // Mifflin-St Jeor
+  const base = 10*w + 6.25*h - 5*a;
+  return g==='male' ? base+5 : base-161;
+}
+
+function calcBMI(w, h) { return Math.round(w/((h/100)**2)*10)/10; }
+
+function bmiCat(bmi) {
+  if (bmi<18.5) return {label:'Дефицит веса',color:'#00b4ff'};
+  if (bmi<25)   return {label:'Норма',color:'#00e676'};
+  if (bmi<30)   return {label:'Избыточный вес',color:'#ff8a00'};
+  return {label:'Ожирение',color:'#ff3c00'};
+}
+
+function bmiPct(bmi) {
+  // map bmi 15–40 to 0–100%
+  return Math.min(Math.max((bmi-15)/25*100, 4), 96);
+}
+
+function calcPlanDays(diff, goal) {
+  // ~0.4–0.6kg/week realistically
+  const rateMap = { lose:0.6, tone:0.45, mild:0.3 };
+  const rate = rateMap[goal] || 0.5;
+  const days = Math.round(diff/rate*7);
+  return Math.min(Math.max(days, 10), 60);
+}
+
+// ============================================================
+// PROGRAM GENERATOR
+// ============================================================
+function generateProgram(p) {
+  const { weight, age, goal } = p;
+  const days = p.planDays;
+
+  const iMul = { lose:1.2, tone:1.0, mild:0.8 }[goal] || 1;
+  const aMod = age>50?0.82 : age>40?0.9 : 1;
+  const total = iMul * aMod;
+
+  const sq = (b) => Math.max(6, Math.round(b*total));
+  const tm = (b) => Math.max(15, Math.round(b*total));
+  const baseKcal = Math.round(weight * 0.08 * iMul * aMod);
+
+  // Rest time between sets
+  const restSec = goal==='lose' ? 30 : goal==='tone' ? 40 : 55;
+
+  const TYPES = {
+    cardio: (i) => ({
+      title:`ДЕНЬ ${i+1}`, focus:'Кардио · Жиросжигание', badge:'medium',
+      kcal:`~${baseKcal*32}`.replace(/~(\d+)/,(_,n)=>'~'+Math.round(n)),
+      duration:`${25+Math.round(i/4)} мин`, rest: restSec+10,
+      tip:`<strong>Зона сжигания жира:</strong> поддерживай пульс ${Math.round((220-age)*0.62)}–${Math.round((220-age)*0.72)} уд/мин. Именно в этой зоне максимально расходуется жир.`,
+      exercises:[
+        {name:'Разминка — бег на месте',icon:'🏃',sets:'2 мин',isTimer:true,seconds:120},
+        {name:'Джампинг джек',icon:'⭐',sets:`3×${tm(40)} сек`,isTimer:true,seconds:tm(40)},
+        {name:'Бег с высоким коленом',icon:'🦵',sets:`3×${tm(35)} сек`,isTimer:true,seconds:tm(35)},
+        {name:'Боковые прыжки',icon:'↔️',sets:`3×${tm(30)} сек`,isTimer:true,seconds:tm(30)},
+        {name:'Прыжки через скакалку (воображаемую)',icon:'🪢',sets:`3×${tm(45)} сек`,isTimer:true,seconds:tm(45)},
+        {name:'Заминка — ходьба на месте',icon:'🚶',sets:'2 мин',isTimer:true,seconds:120},
+      ]
+    }),
+    strength: (i) => ({
+      title:`ДЕНЬ ${i+1}`, focus:'Силовой · Мышцы и метаболизм', badge:'medium',
+      kcal:`~${Math.round(baseKcal*2.8)}`, duration:`${26+Math.round(i/4)} мин`, rest: restSec+15,
+      tip:`<strong>EPOC-эффект:</strong> силовые тренировки ускоряют метаболизм на 24–48 ч после занятия. Тело сжигает калории даже в покое.`,
+      exercises:[
+        {name:'Приседания',icon:'🦵',sets:`4×${sq(15)} повт.`,isTimer:false},
+        {name:'Отжимания',icon:'💪',sets:`3×${sq(10)} повт.`,isTimer:false},
+        {name:'Выпады поочерёдно',icon:'🚶',sets:`3×${sq(12)} каждая нога`,isTimer:false},
+        {name:'Ягодичный мостик',icon:'🍑',sets:`4×${sq(15)} повт.`,isTimer:false},
+        {name:'Планка',icon:'🏋️',sets:`3×${tm(30)} сек`,isTimer:true,seconds:tm(30)},
+        {name:'Скручивания пресса',icon:'🌀',sets:`3×${sq(15)} повт.`,isTimer:false},
+      ]
+    }),
+    hiit: (i) => ({
+      title:`ДЕНЬ ${i+1}`, focus:'ВИИТ · Интервальный интенсив', badge:'hard',
+      kcal:`~${Math.round(baseKcal*4.0)}`, duration:`${28+Math.round(i/4)} мин`, rest: restSec,
+      tip:`<strong>Интервальный метод:</strong> ${tm(20)} сек работа / ${Math.round(tm(10))} сек отдых. Такой ритм сжигает на 36% больше жира, чем равномерное кардио.`,
+      exercises:[
+        {name:'Берпи',icon:'🔥',sets:`4×${sq(8)} повт.`,isTimer:false},
+        {name:'Прыжковые приседания',icon:'🚀',sets:`3×${sq(12)} повт.`,isTimer:false},
+        {name:'Альпинист (горизонтальный бег)',icon:'🏔️',sets:`4×${tm(35)} сек`,isTimer:true,seconds:tm(35)},
+        {name:'Прыжки в выпаде',icon:'⚡',sets:`3×${sq(10)} повт.`,isTimer:false},
+        {name:'Велосипед (пресс)',icon:'🚴',sets:`3×${tm(40)} сек`,isTimer:true,seconds:tm(40)},
+      ]
+    }),
+    recovery: (i) => ({
+      title:`ДЕНЬ ${i+1}`, focus:'Восстановление · Активный отдых', badge:'rest',
+      kcal:`~${Math.round(baseKcal*1.4)}`, duration:'20 мин', rest:30,
+      tip:`<strong>Не пропускай отдых:</strong> тело восстанавливается и сжигает жир именно в эти дни. Отдых — часть программы.`,
+      exercises:[
+        {name:'Скандинавская ходьба на месте',icon:'🚶',sets:'5 мин',isTimer:true,seconds:300},
+        {name:'Кошка-корова (спина)',icon:'🐱',sets:'2×60 сек',isTimer:true,seconds:60},
+        {name:'Растяжка бёдер',icon:'🧘',sets:'40 сек каждая сторона',isTimer:true,seconds:40},
+        {name:'Растяжка плеч и груди',icon:'🤸',sets:'30 сек каждая сторона',isTimer:true,seconds:30},
+        {name:'Дыхательные упражнения (4-7-8)',icon:'💨',sets:'2 мин',isTimer:true,seconds:120},
+      ]
+    }),
+    full: (i) => ({
+      title:`ДЕНЬ ${i+1}`, focus:i===days-1?'ФИНАЛЬНАЯ БИТВА!':'Тотальное тело', badge:'hard',
+      kcal:`~${Math.round(baseKcal*4.5)}`, duration:`${35+Math.round(i/4)} мин`, rest: restSec-5,
+      tip:`<strong>Финальный рывок!</strong> Тело уже адаптировалось к нагрузкам — сегодня выкладывайся на 100%. Результат формируется именно сейчас.`,
+      exercises:[
+        {name:'Разминка — бег на месте',icon:'🏃',sets:'3 мин',isTimer:true,seconds:180},
+        {name:'Берпи + отжимание',icon:'🔥',sets:`5×${sq(10)} повт.`,isTimer:false},
+        {name:'Прыжковые выпады',icon:'⚡',sets:`4×${sq(12)} повт.`,isTimer:false},
+        {name:'Отжимания до отказа',icon:'💪',sets:'4 подхода',isTimer:false},
+        {name:'Планка — максимальное время!',icon:'🏆',sets:'держи пока можешь',isTimer:true,seconds:tm(90)},
+        {name:'Заминка и растяжка',icon:'🕊️',sets:'5 мин',isTimer:true,seconds:300},
+      ]
+    }),
+  };
+
+  const patterns = {
+    lose:  ['cardio','strength','hiit','cardio','recovery','hiit','strength','cardio','hiit','full'],
+    tone:  ['strength','cardio','strength','recovery','hiit','strength','cardio','strength','hiit','full'],
+    mild:  ['cardio','recovery','strength','cardio','recovery','strength','cardio','recovery','strength','full'],
+  };
+
+  const pat = patterns[goal] || patterns.lose;
+  const result = [];
+  for (let i=0; i<days; i++) {
+    const type = pat[i % pat.length];
+    result.push(TYPES[type](i));
+  }
+  // Override last day
+  result[days-1] = TYPES.full(days-1);
+  result[days-1].title = `ДЕНЬ ${days}`;
+  return result;
+}
+
+// ============================================================
+// ONBOARDING SUBMIT
+// ============================================================
+function startProgram() {
+  const age = parseInt(document.getElementById('ageInput').value);
+  const height = parseInt(document.getElementById('heightInput').value);
+  const weight = parseFloat(document.getElementById('weightInput').value);
+  const goalWeight = parseFloat(document.getElementById('goalWeightInput').value);
+  const err = document.getElementById('obError');
+
+  if (!age||age<14||age>80)          { err.textContent='⚠ Возраст: от 14 до 80 лет'; return; }
+  if (!height||height<140||height>220){ err.textContent='⚠ Рост: от 140 до 220 см'; return; }
+  if (!weight||weight<40||weight>250) { err.textContent='⚠ Вес: от 40 до 250 кг'; return; }
+  if (!goalWeight||goalWeight>=weight){ err.textContent='⚠ Целевой вес должен быть меньше текущего'; return; }
+  if (goalWeight<40)                  { err.textContent='⚠ Целевой вес: минимум 40 кг'; return; }
+  err.textContent='';
+
+  const bmr  = calcBMR(selGender, weight, height, age);
+  const tdee = Math.round(bmr * ACT_FACTORS[selActivity]);
+  const bmi  = calcBMI(weight, height);
+  const diff = Math.round((weight - goalWeight)*10)/10;
+
+  const deficits = { lose:500, tone:300, mild:200 };
+  const targetKcal = Math.max(1200, tdee - deficits[selGoal]);
+
+  const protein = Math.round(weight * 1.8);
+  const fat     = Math.round(targetKcal * 0.25 / 9);
+  const carbs   = Math.max(50, Math.round((targetKcal - protein*4 - fat*9) / 4));
+
+  const planDays = calcPlanDays(diff, selGoal);
+
+  userProfile = {
+    gender:selGender, age, height, weight, goalWeight,
+    activity:selActivity, goal:selGoal,
+    bmi, bmr:Math.round(bmr), tdee, targetKcal,
+    protein, fat, carbs,
+    weightLoss:diff, planDays,
+  };
+
+  localStorage.setItem('burnProfile', JSON.stringify(userProfile));
+  // Clear old progress
+  localStorage.removeItem('burnDays');
+  for (let i=0;i<60;i++) localStorage.removeItem('burnEx_'+i);
+
+  launchApp();
+}
+
+// ============================================================
+// MAIN APP
+// ============================================================
+let WORKOUTS = [];
+let state = { currentDay:0, completedDays:[], doneExercises:[] };
+let timerInterval=null, timerSeconds=0, timerRunning=false;
+
+function saveState() {
+  localStorage.setItem('burnDays', JSON.stringify(state.completedDays));
+  localStorage.setItem('burnEx_'+state.currentDay, JSON.stringify(state.doneExercises));
+}
+
+function launchApp() {
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+
+  WORKOUTS = generateProgram(userProfile);
+  state.completedDays = JSON.parse(localStorage.getItem('burnDays')||'[]');
+  state.currentDay = findStartDay();
+  state.doneExercises = JSON.parse(localStorage.getItem('burnEx_'+state.currentDay)||'[]');
+
+  renderProfile();
+  renderNav();
+  renderWorkout();
+  updateProgress();
+}
+
+function editProfile() {
+  if (!confirm('Сбросить прогресс и заново ввести данные?')) return;
+  localStorage.removeItem('burnProfile');
+  localStorage.removeItem('burnDays');
+  for (let i=0;i<60;i++) localStorage.removeItem('burnEx_'+i);
+  location.reload();
+}
+
+function renderProfile() {
+  const p = userProfile;
+  const cat = bmiCat(p.bmi);
+  const goals = {lose:'🔥 Похудение',tone:'⚡ Рельеф',mild:'🌿 Мягкое снижение'};
+  const acts = {sedentary:'сидячий',light:'лёгкий',moderate:'умеренный',active:'активный'};
+
+  document.getElementById('profileAvatar').textContent = p.gender==='male'?'🧔':'👩';
+  document.getElementById('profileName').textContent = `${p.weight} кг → ${p.goalWeight} кг (−${p.weightLoss} кг)`;
+  document.getElementById('profileSub').textContent = `${goals[p.goal]} · ${p.planDays} дней · ${acts[p.activity]} образ жизни`;
+  document.getElementById('mainTagline').textContent = `${p.planDays} дней · −${p.weightLoss} кг · ${p.targetKcal} ккал/день`;
+
+  const pct = bmiPct(p.bmi);
+  document.getElementById('metricsRow').innerHTML = `
+    <div class="metric-chip">
+      <div class="metric-val" style="color:${cat.color}">${p.bmi}</div>
+      <div class="metric-lbl">ИМТ</div>
+    </div>
+    <div class="metric-chip">
+      <div class="metric-val">${p.tdee}</div>
+      <div class="metric-lbl">TDEE ккал</div>
+    </div>
+    <div class="metric-chip">
+      <div class="metric-val">${p.targetKcal}</div>
+      <div class="metric-lbl">Цель ккал</div>
+    </div>
+    <div class="metric-chip">
+      <div class="metric-val">${p.bmr}</div>
+      <div class="metric-lbl">BMR ккал</div>
+    </div>
+  `;
+}
+
+function findStartDay() {
+  for (let i=0;i<WORKOUTS.length;i++) if (!state.completedDays.includes(i)) return i;
+  return WORKOUTS.length-1;
+}
+
+function renderNav() {
+  const nav = document.getElementById('daysNav');
+  nav.innerHTML='';
+  WORKOUTS.forEach((_,i)=>{
+    const btn = document.createElement('button');
+    btn.className='day-btn';
+    btn.textContent=i+1;
+    if (i===state.currentDay) btn.classList.add('active');
+    if (state.completedDays.includes(i)) btn.classList.add('completed');
+    btn.onclick=()=>selectDay(i);
+    nav.appendChild(btn);
+  });
+  nav.querySelector('.active')?.scrollIntoView({inline:'center',behavior:'smooth'});
+}
+
+function selectDay(i) {
+  stopTimer();
+  state.currentDay=i;
+  state.doneExercises=JSON.parse(localStorage.getItem('burnEx_'+i)||'[]');
+  renderNav();
+  renderWorkout();
+}
+
+function badgeHtml(b) {
+  const labels={easy:'Лёгкий',medium:'Средний',hard:'Тяжёлый',rest:'Отдых'};
+  return `<span class="intensity-badge badge-${b}">${labels[b]||b}</span>`;
+}
+
+function renderWorkout() {
+  const d = WORKOUTS[state.currentDay];
+  const p = userProfile;
+  const isDone = state.completedDays.includes(state.currentDay);
+  const allDone = d.exercises.every((_,i)=>state.doneExercises.includes(i));
+  const cat = bmiCat(p.bmi);
+  const pct = bmiPct(p.bmi);
+
+  document.getElementById('workoutSection').innerHTML=`
+    <div class="day-title">${d.title} ${badgeHtml(d.badge)}</div>
+    <div class="day-subtitle">${d.focus}</div>
+
+    <div class="stats-row">
+      <div class="stat-chip"><div class="stat-val">${d.duration}</div><div class="stat-lbl">Время</div></div>
+      <div class="stat-chip"><div class="stat-val">${d.kcal}</div><div class="stat-lbl">Сожжёт</div></div>
+      <div class="stat-chip"><div class="stat-val">${d.exercises.length}</div><div class="stat-lbl">Упр.</div></div>
+    </div>
+
+    <div class="bmi-mini">
+      <div class="bmi-mini-title">📊 Твой ИМТ и здоровый вес</div>
+      <div class="bmi-value-row">
+        <div>
+          <div class="bmi-num">${p.bmi}</div>
+          <div style="font-size:10px;color:var(--muted)">ИМТ · ${p.height} см · ${p.age} лет</div>
+        </div>
+        <div style="text-align:right">
+          <div class="bmi-cat" style="color:${cat.color}">${cat.label}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Цель: ${p.goalWeight} кг</div>
+        </div>
+      </div>
+      <div class="bmi-track">
+        <div class="bmi-marker" style="left:${pct}%"></div>
+      </div>
+      <div class="bmi-labels">
+        <span>Дефицит<br>&lt;18.5</span>
+        <span style="text-align:center">Норма<br>18.5–25</span>
+        <span style="text-align:right">Изб. / Ожир.<br>&gt;25</span>
+      </div>
+    </div>
+
+    <div class="nutrition-card">
+      <div class="nutrition-title">🥗 Суточная норма питания для тебя</div>
+      <div class="nutrition-row">
+        <div class="n-chip"><div class="n-val">${p.targetKcal}</div><div class="n-lbl">Ккал</div></div>
+        <div class="n-chip"><div class="n-val">${p.protein}г</div><div class="n-lbl">Белок</div></div>
+        <div class="n-chip"><div class="n-val">${p.fat}г</div><div class="n-lbl">Жиры</div></div>
+        <div class="n-chip"><div class="n-val">${p.carbs}г</div><div class="n-lbl">Углеводы</div></div>
+      </div>
+    </div>
+
+    <div class="tip-card">💡 ${d.tip}</div>
+
+    <div class="ex-list">
+      ${d.exercises.map((ex,i)=>`
+        <div class="ex-item${state.doneExercises.includes(i)?' done':''}" onclick="toggleEx(${i})">
+          <div class="ex-icon">${ex.icon}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-meta">${ex.sets}${ex.isTimer?' · <span style="color:var(--accent2)">⏱ таймер</span>':''}</div>
+          </div>
+          <div class="ex-check">${state.doneExercises.includes(i)?'✓':''}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <button class="complete-btn" onclick="completeDay()" ${isDone||!allDone?'disabled':''}>
+      ${isDone?'✓ ДЕНЬ ЗАВЕРШЁН':'ЗАВЕРШИТЬ ДЕНЬ →'}
+    </button>
+  `;
+}
+
+function toggleEx(idx) {
+  const d=WORKOUTS[state.currentDay], ex=d.exercises[idx];
+  const i=state.doneExercises.indexOf(idx);
+  if (i===-1) {
+    state.doneExercises.push(idx);
+    if (ex.isTimer) startTimer(ex.seconds, ex.name);
+  } else {
+    state.doneExercises.splice(i,1);
+  }
+  saveState();
+  renderWorkout();
+  if (d.exercises.every((_,i)=>state.doneExercises.includes(i))) {
+    document.querySelector('.complete-btn')?.removeAttribute('disabled');
+  }
+}
+
+function startTimer(secs, name) {
+  stopTimer();
+  timerSeconds=secs; timerRunning=true;
+  document.getElementById('timerExName').textContent=name.toUpperCase();
+  document.getElementById('timerType').textContent=secs+' секунд · отсчёт';
+  document.getElementById('timerSection').classList.add('visible');
+  document.getElementById('timerToggleBtn').textContent='⏸ Пауза';
+  updTD();
+  timerInterval=setInterval(()=>{
+    if(!timerRunning)return;
+    if(--timerSeconds<=0){
+      clearInterval(timerInterval);timerInterval=null;
+      document.getElementById('timerSection').classList.remove('visible');
+      setTimeout(()=>startRest(WORKOUTS[state.currentDay].rest),300);
+    } else updTD();
+  },1000);
+}
+
+function startRest(secs) {
+  timerSeconds=secs; timerRunning=true;
+  document.getElementById('timerExName').textContent='😮‍💨 ОТДЫХ';
+  document.getElementById('timerType').textContent=secs+' секунд — переведите дыхание';
+  document.getElementById('timerSection').classList.add('visible');
+  updTD();
+  timerInterval=setInterval(()=>{
+    if(!timerRunning)return;
+    if(--timerSeconds<=0){
+      clearInterval(timerInterval);timerInterval=null;
+      document.getElementById('timerSection').classList.remove('visible');
+    } else updTD();
+  },1000);
+}
+
+function updTD() {
+  const m=Math.floor(timerSeconds/60), s=timerSeconds%60;
+  document.getElementById('timerDisplay').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function toggleTimer() {
+  timerRunning=!timerRunning;
+  document.getElementById('timerToggleBtn').textContent=timerRunning?'⏸ Пауза':'▶ Старт';
+}
+
+function stopTimer() {
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  timerRunning=false;
+  document.getElementById('timerSection')?.classList.remove('visible');
+}
+
+function updateProgress() {
+  const done=state.completedDays.length, total=WORKOUTS.length;
+  document.getElementById('daysCount').textContent=`${done}/${total}`;
+  document.getElementById('progressBar').style.width=`${done/total*100}%`;
+}
+
+function completeDay() {
+  if(!state.completedDays.includes(state.currentDay)){
+    state.completedDays.push(state.currentDay);
+    saveState();
+  }
+  updateProgress(); renderNav(); renderWorkout(); showCelebration();
+}
+
+function showCelebration() {
+  const p=userProfile, isLast=state.currentDay===WORKOUTS.length-1;
+  const pct=Math.round(state.completedDays.length/WORKOUTS.length*100);
+  const lost=Math.round(p.weightLoss*(state.completedDays.length/WORKOUTS.length)*10)/10;
+  document.getElementById('celebTitle').textContent=isLast?'ТЫ СДЕЛАЛ ЭТО! 🏆':`ДЕНЬ ${state.currentDay+1} ГОТОВ!`;
+  document.getElementById('celebMsg').textContent=isLast
+    ?`Поздравляем! Ты прошёл все ${WORKOUTS.length} дней. Ориентировочный результат: −${p.weightLoss} кг. Ты доказал себе, что можешь всё!`
+    :`Прогресс ${pct}% · расчётный результат −${lost} из ${p.weightLoss} кг. Осталось ${WORKOUTS.length-state.completedDays.length} дней — продолжай!`;
+  document.getElementById('celebration').classList.add('show');
+  spawnParticles();
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+  if(state.currentDay<WORKOUTS.length-1) selectDay(state.currentDay+1);
+}
+
+function spawnParticles() {
+  const cols=['#ff3c00','#ff8a00','#ffe600','#fff','#ff6b6b'];
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const s=Math.random()*10+4;
+    p.style.cssText=`left:${Math.random()*100}vw;top:-${Math.random()*20}px;width:${s}px;height:${s}px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(function(){
+  if (userProfile) {
+    selGender=userProfile.gender;
+    selActivity=userProfile.activity;
+    selGoal=userProfile.goal;
+    launchApp();
+  }
+})();
+</script>
+</body>
+</html>
