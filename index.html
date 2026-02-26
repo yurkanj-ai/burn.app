@@ -334,6 +334,144 @@
 
   .particle { position: fixed; pointer-events: none; border-radius: 50%; animation: fall linear forwards; z-index: 99; }
   @keyframes fall { from{transform:translateY(-10px) rotate(0deg);opacity:1} to{transform:translateY(100vh) rotate(720deg);opacity:0} }
+
+  /* ===== PAYWALL ===== */
+  .paywall-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: linear-gradient(180deg, rgba(10,10,10,0) 0%, #0a0a0a 18%, #0a0a0a 100%);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; padding-bottom: 0;
+    pointer-events: none; opacity: 0; transition: opacity .4s;
+  }
+  .paywall-overlay.show { opacity: 1; pointer-events: all; }
+
+  .paywall-sheet {
+    width: 100%; max-width: 480px;
+    background: #111;
+    border-top: 1px solid #222;
+    border-radius: 28px 28px 0 0;
+    padding: 32px 24px 48px;
+    transform: translateY(100%);
+    transition: transform .45s cubic-bezier(.32,0,.12,1);
+    box-shadow: 0 -20px 60px rgba(0,0,0,.8);
+  }
+  .paywall-overlay.show .paywall-sheet { transform: translateY(0); }
+
+  .paywall-handle {
+    width: 40px; height: 4px; background: #333; border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+
+  .paywall-lock {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(255,60,0,.35);
+    animation: lockPulse 2s infinite;
+  }
+  @keyframes lockPulse {
+    0%,100%{box-shadow:0 8px 24px rgba(255,60,0,.35)}
+    50%{box-shadow:0 8px 36px rgba(255,60,0,.6)}
+  }
+
+  .paywall-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 28px; text-align: center; line-height: 1.1; margin-bottom: 8px;
+  }
+
+  .paywall-sub {
+    font-size: 13px; color: var(--muted); text-align: center;
+    line-height: 1.6; margin-bottom: 28px;
+  }
+
+  .paywall-sub strong { color: var(--accent2); }
+
+  .paywall-perks {
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px;
+  }
+
+  .paywall-perk {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,.03); border: 1px solid #1e1e1e;
+    border-radius: 12px; padding: 12px 14px;
+  }
+
+  .perk-icon { font-size: 20px; flex-shrink: 0; }
+  .perk-text { font-size: 13px; color: #ccc; line-height: 1.4; }
+  .perk-text strong { color: var(--text); font-size: 14px; }
+
+  .paywall-price-row {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+
+  .price-card {
+    flex: 1; background: var(--card); border: 1.5px solid #222;
+    border-radius: 16px; padding: 16px 12px; text-align: center;
+    cursor: pointer; transition: all .2s; position: relative;
+  }
+  .price-card.selected { border-color: var(--accent); background: rgba(255,60,0,.07); }
+  .price-card.popular::before {
+    content: 'ВЫГОДНО'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff; font-size: 9px; letter-spacing: 2px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; font-family: 'DM Sans', sans-serif;
+  }
+
+  .price-period { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .price-amount { font-family: 'Black Han Sans', sans-serif; font-size: 26px; color: var(--text); }
+  .price-amount span { font-size: 14px; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .price-per { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .price-card.selected .price-amount { color: var(--accent2); }
+
+  .paywall-pay-btn {
+    width: 100%; padding: 18px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-family: 'Black Han Sans', sans-serif;
+    font-size: 19px; letter-spacing: 1px; cursor: pointer;
+    transition: all .3s; box-shadow: 0 6px 26px rgba(255,60,0,.35);
+    margin-bottom: 12px;
+  }
+  .paywall-pay-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(255,60,0,.55); }
+
+  .paywall-methods {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+
+  .method-badge {
+    background: #1a1a1a; border: 1px solid #2a2a2a;
+    border-radius: 8px; padding: 5px 10px;
+    font-size: 11px; color: #888; display: flex; align-items: center; gap: 5px;
+  }
+
+  .paywall-terms {
+    font-size: 10px; color: var(--muted); text-align: center; line-height: 1.6;
+  }
+
+  .paywall-terms a { color: #555; text-decoration: underline; cursor: pointer; }
+
+  /* Day lock badge in nav */
+  .day-btn.locked {
+    background: #0f0f0f; border-color: #1a1a1a; color: #333; cursor: default;
+  }
+  .day-btn.locked::after {
+    content: '🔒'; position: absolute; top: -7px; right: -5px;
+    font-size: 9px; background: transparent;
+    width: auto; height: auto; border-radius: 0;
+  }
+
+  /* Blurred workout preview */
+  .workout-blur {
+    filter: blur(6px); pointer-events: none; user-select: none; opacity: .5;
+  }
+
+  /* Demo mode notice */
+  .demo-notice {
+    background: rgba(0,180,255,.08); border: 1px solid rgba(0,180,255,.2);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
+    font-size: 12px; color: var(--blue); text-align: center; line-height: 1.5;
+  }
 </style>
 </head>
 <body>
@@ -463,6 +601,68 @@
     </div>
   </div>
 
+</div>
+
+<!-- ========== PAYWALL ========== -->
+<div class="paywall-overlay" id="paywallOverlay">
+  <div class="paywall-sheet">
+    <div class="paywall-handle"></div>
+    <div class="paywall-lock">🔒</div>
+    <div class="paywall-title">День 3 и дальше<br>— только PRO</div>
+    <div class="paywall-sub">
+      Ты прошёл 2 бесплатных дня и уже чувствуешь результат.<br>
+      <strong>Разблокируй полную программу</strong> и доведи дело до конца.
+    </div>
+    <div class="paywall-perks">
+      <div class="paywall-perk">
+        <div class="perk-icon">📅</div>
+        <div class="perk-text"><strong>Полная персональная программа</strong><br>Все дни адаптированы под твои параметры</div>
+      </div>
+      <div class="paywall-perk">
+        <div class="perk-icon">🥗</div>
+        <div class="perk-text"><strong>Персональный план питания</strong><br>КБЖУ рассчитаны именно для тебя</div>
+      </div>
+      <div class="paywall-perk">
+        <div class="perk-icon">⏱️</div>
+        <div class="perk-text"><strong>Таймеры и трекинг прогресса</strong><br>Автоматический отдых и статистика</div>
+      </div>
+      <div class="paywall-perk">
+        <div class="perk-icon">📈</div>
+        <div class="perk-text"><strong>Гарантия результата</strong><br>Или вернём деньги в течение 7 дней</div>
+      </div>
+    </div>
+    <div class="paywall-price-row">
+      <div class="price-card" id="price7" onclick="selectPlan('week')">
+        <div class="price-period">1 неделя</div>
+        <div class="price-amount">299 <span>₽</span></div>
+        <div class="price-per">~43 ₽/день</div>
+      </div>
+      <div class="price-card popular selected" id="price30" onclick="selectPlan('month')">
+        <div class="price-period">1 месяц</div>
+        <div class="price-amount">699 <span>₽</span></div>
+        <div class="price-per">~23 ₽/день</div>
+      </div>
+      <div class="price-card" id="priceLife" onclick="selectPlan('lifetime')">
+        <div class="price-period">Навсегда</div>
+        <div class="price-amount">1490 <span>₽</span></div>
+        <div class="price-per">единоразово</div>
+      </div>
+    </div>
+    <button class="paywall-pay-btn" onclick="handlePayment()">
+      <span id="payBtnText">ОПЛАТИТЬ 699 ₽ →</span>
+    </button>
+    <div class="paywall-methods">
+      <div class="method-badge">💳 Карта</div>
+      <div class="method-badge">📱 СБП</div>
+      <div class="method-badge">🍏 Apple Pay</div>
+      <div class="method-badge">🤖 Google Pay</div>
+      <div class="method-badge">🏦 ЮMoney</div>
+    </div>
+    <div class="paywall-terms">
+      Нажимая «Оплатить», вы соглашаетесь с условиями использования.
+      <br><a onclick="handleRestore()" style="color:#555;cursor:pointer;text-decoration:underline">Восстановить покупку</a>
+    </div>
+  </div>
 </div>
 
 <div class="celebration" id="celebration">
@@ -752,104 +952,14 @@ function findStartDay() {
   return WORKOUTS.length-1;
 }
 
-function renderNav() {
-  const nav = document.getElementById('daysNav');
-  nav.innerHTML='';
-  WORKOUTS.forEach((_,i)=>{
-    const btn = document.createElement('button');
-    btn.className='day-btn';
-    btn.textContent=i+1;
-    if (i===state.currentDay) btn.classList.add('active');
-    if (state.completedDays.includes(i)) btn.classList.add('completed');
-    btn.onclick=()=>selectDay(i);
-    nav.appendChild(btn);
-  });
-  nav.querySelector('.active')?.scrollIntoView({inline:'center',behavior:'smooth'});
-}
-
-function selectDay(i) {
-  stopTimer();
-  state.currentDay=i;
-  state.doneExercises=JSON.parse(localStorage.getItem('burnEx_'+i)||'[]');
-  renderNav();
-  renderWorkout();
-}
+// renderNav and selectDay are defined in PAYWALL LOGIC section below
 
 function badgeHtml(b) {
   const labels={easy:'Лёгкий',medium:'Средний',hard:'Тяжёлый',rest:'Отдых'};
   return `<span class="intensity-badge badge-${b}">${labels[b]||b}</span>`;
 }
 
-function renderWorkout() {
-  const d = WORKOUTS[state.currentDay];
-  const p = userProfile;
-  const isDone = state.completedDays.includes(state.currentDay);
-  const allDone = d.exercises.every((_,i)=>state.doneExercises.includes(i));
-  const cat = bmiCat(p.bmi);
-  const pct = bmiPct(p.bmi);
-
-  document.getElementById('workoutSection').innerHTML=`
-    <div class="day-title">${d.title} ${badgeHtml(d.badge)}</div>
-    <div class="day-subtitle">${d.focus}</div>
-
-    <div class="stats-row">
-      <div class="stat-chip"><div class="stat-val">${d.duration}</div><div class="stat-lbl">Время</div></div>
-      <div class="stat-chip"><div class="stat-val">${d.kcal}</div><div class="stat-lbl">Сожжёт</div></div>
-      <div class="stat-chip"><div class="stat-val">${d.exercises.length}</div><div class="stat-lbl">Упр.</div></div>
-    </div>
-
-    <div class="bmi-mini">
-      <div class="bmi-mini-title">📊 Твой ИМТ и здоровый вес</div>
-      <div class="bmi-value-row">
-        <div>
-          <div class="bmi-num">${p.bmi}</div>
-          <div style="font-size:10px;color:var(--muted)">ИМТ · ${p.height} см · ${p.age} лет</div>
-        </div>
-        <div style="text-align:right">
-          <div class="bmi-cat" style="color:${cat.color}">${cat.label}</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:2px">Цель: ${p.goalWeight} кг</div>
-        </div>
-      </div>
-      <div class="bmi-track">
-        <div class="bmi-marker" style="left:${pct}%"></div>
-      </div>
-      <div class="bmi-labels">
-        <span>Дефицит<br>&lt;18.5</span>
-        <span style="text-align:center">Норма<br>18.5–25</span>
-        <span style="text-align:right">Изб. / Ожир.<br>&gt;25</span>
-      </div>
-    </div>
-
-    <div class="nutrition-card">
-      <div class="nutrition-title">🥗 Суточная норма питания для тебя</div>
-      <div class="nutrition-row">
-        <div class="n-chip"><div class="n-val">${p.targetKcal}</div><div class="n-lbl">Ккал</div></div>
-        <div class="n-chip"><div class="n-val">${p.protein}г</div><div class="n-lbl">Белок</div></div>
-        <div class="n-chip"><div class="n-val">${p.fat}г</div><div class="n-lbl">Жиры</div></div>
-        <div class="n-chip"><div class="n-val">${p.carbs}г</div><div class="n-lbl">Углеводы</div></div>
-      </div>
-    </div>
-
-    <div class="tip-card">💡 ${d.tip}</div>
-
-    <div class="ex-list">
-      ${d.exercises.map((ex,i)=>`
-        <div class="ex-item${state.doneExercises.includes(i)?' done':''}" onclick="toggleEx(${i})">
-          <div class="ex-icon">${ex.icon}</div>
-          <div class="ex-info">
-            <div class="ex-name">${ex.name}</div>
-            <div class="ex-meta">${ex.sets}${ex.isTimer?' · <span style="color:var(--accent2)">⏱ таймер</span>':''}</div>
-          </div>
-          <div class="ex-check">${state.doneExercises.includes(i)?'✓':''}</div>
-        </div>
-      `).join('')}
-    </div>
-
-    <button class="complete-btn" onclick="completeDay()" ${isDone||!allDone?'disabled':''}>
-      ${isDone?'✓ ДЕНЬ ЗАВЕРШЁН':'ЗАВЕРШИТЬ ДЕНЬ →'}
-    </button>
-  `;
-}
+// renderWorkout is defined in PAYWALL LOGIC section below
 
 function toggleEx(idx) {
   const d=WORKOUTS[state.currentDay], ex=d.exercises[idx];
@@ -957,6 +1067,218 @@ function spawnParticles() {
     document.body.appendChild(p);
     setTimeout(()=>p.remove(),4000);
   }
+}
+
+// ============================================================
+// PAYWALL LOGIC
+// ============================================================
+const FREE_DAYS = 2; // дни 0 и 1 бесплатны (день 1 и 2)
+
+function isPro() {
+  return localStorage.getItem('burnPro') === 'true';
+}
+
+function isDayLocked(dayIndex) {
+  return dayIndex >= FREE_DAYS && !isPro();
+}
+
+// Выбор тарифа
+const PLANS = {
+  week:     { label: '299 ₽', btn: 'ОПЛАТИТЬ 299 ₽ →' },
+  month:    { label: '699 ₽', btn: 'ОПЛАТИТЬ 699 ₽ →' },
+  lifetime: { label: '1490 ₽', btn: 'ОПЛАТИТЬ 1490 ₽ →' },
+};
+let selectedPlan = 'month';
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+  const ids = { week:'price7', month:'price30', lifetime:'priceLife' };
+  document.getElementById(ids[plan]).classList.add('selected');
+  document.getElementById('payBtnText').textContent = PLANS[plan].btn;
+}
+
+function showPaywall() {
+  document.getElementById('paywallOverlay').classList.add('show');
+}
+
+function hidePaywall() {
+  document.getElementById('paywallOverlay').classList.remove('show');
+}
+
+// Клик вне шторки — закрыть
+document.getElementById('paywallOverlay').addEventListener('click', function(e) {
+  if (e.target === this) hidePaywall();
+});
+
+function handlePayment() {
+  // === ДЕМО-РЕЖИМ ===
+  // В реальном приложении здесь идёт редирект на платёжный шлюз:
+  // Stripe: window.location.href = 'https://buy.stripe.com/YOUR_LINK'
+  // ЮKassa: открыть iframe с виджетом оплаты
+  // Tinkoff: вызов API и редирект
+  // После успешной оплаты — сервер устанавливает токен, мы сохраняем isPro=true
+
+  const btn = document.querySelector('.paywall-pay-btn');
+  btn.textContent = '⏳ Обработка...';
+  btn.disabled = true;
+
+  // Симуляция оплаты (в реальности — callback от платёжной системы)
+  setTimeout(() => {
+    activatePro();
+  }, 2000);
+}
+
+function activatePro() {
+  localStorage.setItem('burnPro', 'true');
+  hidePaywall();
+  spawnParticles();
+
+  // Показать уведомление об успехе
+  const notice = document.createElement('div');
+  notice.style.cssText = `
+    position:fixed; top:24px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#00e676,#00b4ff);
+    color:#000; font-family:'Black Han Sans',sans-serif;
+    font-size:15px; letter-spacing:1px;
+    padding:14px 28px; border-radius:50px;
+    z-index:300; box-shadow:0 6px 24px rgba(0,230,118,.4);
+    animation:slideUp .4s ease;
+  `;
+  notice.textContent = '✓ PRO АКТИВИРОВАН! Все дни открыты';
+  document.body.appendChild(notice);
+  setTimeout(() => notice.remove(), 3500);
+
+  // Перерисовать навигацию
+  renderNav();
+  renderWorkout();
+}
+
+function handleRestore() {
+  // В реальном приложении — проверка токена на сервере
+  alert('Введите email, использованный при оплате, и мы восстановим доступ.\n\nДля демо: нажмите OK чтобы разблокировать PRO.');
+  activatePro();
+}
+
+// ============================================================
+// selectDay — с проверкой paywall
+// ============================================================
+function selectDay(i) {
+  if (isDayLocked(i)) {
+    showPaywall();
+    return;
+  }
+  stopTimer();
+  state.currentDay=i;
+  state.doneExercises=JSON.parse(localStorage.getItem('burnEx_'+i)||'[]');
+  renderNav();
+  renderWorkout();
+}
+
+// ============================================================
+// renderNav — с замками на платных днях
+// ============================================================
+function renderNav() {
+  const nav = document.getElementById('daysNav');
+  if (!nav) return;
+  nav.innerHTML='';
+  WORKOUTS.forEach((_,i)=>{
+    const btn = document.createElement('button');
+    btn.className='day-btn';
+    btn.textContent=i+1;
+    if (i===state.currentDay) btn.classList.add('active');
+    if (state.completedDays.includes(i)) btn.classList.add('completed');
+    if (isDayLocked(i)) {
+      btn.classList.add('locked');
+      btn.title = 'Требуется PRO';
+    }
+    btn.onclick=()=>selectDay(i);
+    nav.appendChild(btn);
+  });
+  nav.querySelector('.active')?.scrollIntoView({inline:'center',behavior:'smooth'});
+}
+
+// ============================================================
+// renderWorkout — с учётом paywall
+// ============================================================
+function renderWorkout() {
+  const d = WORKOUTS[state.currentDay];
+  if (!d) return;
+  const p = userProfile;
+  const isDone = state.completedDays.includes(state.currentDay);
+  const allDone = d.exercises.every((_,i)=>state.doneExercises.includes(i));
+  const cat = bmiCat(p.bmi);
+  const pct = bmiPct(p.bmi);
+  const locked = isDayLocked(state.currentDay);
+
+  const workoutHTML = `
+    ${!isPro() && state.currentDay === FREE_DAYS - 1 ? `
+    <div class="demo-notice">
+      🎯 Это последний бесплатный день. День 3+ доступен после оплаты PRO.
+    </div>` : ''}
+
+    <div class="day-title">${d.title} ${badgeHtml(d.badge)}</div>
+    <div class="day-subtitle">${d.focus}</div>
+
+    <div class="stats-row">
+      <div class="stat-chip"><div class="stat-val">${d.duration}</div><div class="stat-lbl">Время</div></div>
+      <div class="stat-chip"><div class="stat-val">${d.kcal}</div><div class="stat-lbl">Сожжёт</div></div>
+      <div class="stat-chip"><div class="stat-val">${d.exercises.length}</div><div class="stat-lbl">Упр.</div></div>
+    </div>
+
+    <div class="bmi-mini">
+      <div class="bmi-mini-title">📊 Твой ИМТ и здоровый вес</div>
+      <div class="bmi-value-row">
+        <div>
+          <div class="bmi-num">${p.bmi}</div>
+          <div style="font-size:10px;color:var(--muted)">ИМТ · ${p.height} см · ${p.age} лет</div>
+        </div>
+        <div style="text-align:right">
+          <div class="bmi-cat" style="color:${cat.color}">${cat.label}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Цель: ${p.goalWeight} кг</div>
+        </div>
+      </div>
+      <div class="bmi-track">
+        <div class="bmi-marker" style="left:${pct}%"></div>
+      </div>
+      <div class="bmi-labels">
+        <span>Дефицит<br>&lt;18.5</span>
+        <span style="text-align:center">Норма<br>18.5–25</span>
+        <span style="text-align:right">Изб. / Ожир.<br>&gt;25</span>
+      </div>
+    </div>
+
+    <div class="nutrition-card">
+      <div class="nutrition-title">🥗 Суточная норма питания для тебя</div>
+      <div class="nutrition-row">
+        <div class="n-chip"><div class="n-val">${p.targetKcal}</div><div class="n-lbl">Ккал</div></div>
+        <div class="n-chip"><div class="n-val">${p.protein}г</div><div class="n-lbl">Белок</div></div>
+        <div class="n-chip"><div class="n-val">${p.fat}г</div><div class="n-lbl">Жиры</div></div>
+        <div class="n-chip"><div class="n-val">${p.carbs}г</div><div class="n-lbl">Углеводы</div></div>
+      </div>
+    </div>
+
+    <div class="tip-card">💡 ${d.tip}</div>
+
+    <div class="ex-list">
+      ${d.exercises.map((ex,i)=>`
+        <div class="ex-item${state.doneExercises.includes(i)?' done':''}" onclick="toggleEx(${i})">
+          <div class="ex-icon">${ex.icon}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-meta">${ex.sets}${ex.isTimer?' · <span style="color:var(--accent2)">⏱ таймер</span>':''}</div>
+          </div>
+          <div class="ex-check">${state.doneExercises.includes(i)?'✓':''}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <button class="complete-btn" onclick="completeDay()" ${isDone||!allDone?'disabled':''}>
+      ${isDone?'✓ ДЕНЬ ЗАВЕРШЁН':'ЗАВЕРШИТЬ ДЕНЬ →'}
+    </button>
+  `;
+
+  document.getElementById('workoutSection').innerHTML = workoutHTML;
 }
 
 // ============================================================
